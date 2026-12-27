@@ -1,4 +1,4 @@
-﻿using BepInEx;
+using BepInEx;
 using BepInEx.Logging;
 using BepInEx.Unity.Mono;
 using UnityEngine;
@@ -88,17 +88,18 @@ namespace FPSCounter
 
             text.text = (Mathf.Round(10f / Time.unscaledDeltaTime) * 0.1f).ToString("0.0", CultureInfo.InvariantCulture) + " FPS";
 
-            goodDelta = 1f / (float)Application.targetFrameRate;
+            goodDelta = 1f / (float)(Application.targetFrameRate <= 0 ? Screen.currentResolution.refreshRateRatio.value : Application.targetFrameRate);
 
-            if (Time.unscaledDeltaTime < goodDelta)
+            //added comments because i somehow messed up the first time
+            if (Time.unscaledDeltaTime > goodDelta) //less fps than target
             {
-                if(Time.unscaledDeltaTime * 2f < goodDelta)
-                    text.color = Color.Lerp(zeroColor, midColor, Time.unscaledDeltaTime / goodDelta * 2);
-                else
-                    text.color = Color.Lerp(midColor, targetColor, (Time.unscaledDeltaTime + goodDelta / 2f) / goodDelta);
+                if (Time.unscaledDeltaTime > goodDelta * 2f) //less fps than half the target
+                    text.color = Color.Lerp(zeroColor, midColor, goodDelta * 2f / Time.unscaledDeltaTime);
+                else //fps more or equal to half the target
+                    text.color = Color.Lerp(midColor, targetColor, goodDelta * 2f / Time.unscaledDeltaTime - 1f);
             }
-            else
-                text.color = Color.Lerp(targetColor, doubleTargetColor, (Time.unscaledDeltaTime - goodDelta) / goodDelta);
+            else //fps more or equal to target
+                text.color = Color.Lerp(targetColor, doubleTargetColor, goodDelta / Time.unscaledDeltaTime - 1f);
         }
     }
 }
